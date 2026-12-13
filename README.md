@@ -1,5 +1,7 @@
 # precommit-secrets-guard
 
+## What it does
+
 Run Gitleaks against staged changes before a commit, with warn and enforce modes. Keep a count-only findings log and chain to the repository's own pre-commit hook.
 
 This catches some accidental credential commits while keeping scanner output out of the console and log. The index is scanned, so an unstaged cleanup does not hide a staged finding.
@@ -35,11 +37,18 @@ An explicit trusted configuration extends the built-in detection rules. A custom
 
 `findings.log` contains time, count and mode, with no source lines, paths or values. The local hook is located through the Git common directory, including linked worktrees, and Git launches it. Local hook failure takes precedence over the scan result. Enforce blocks scanner errors and log write errors; warn reports incomplete scanning and permits the commit.
 
-## Limits
-
-This is a local convenience check. Git flags can bypass hooks, detection can miss values, and a user who controls the machine can change the wrapper. The hook handles pre-commit only. The wrapper folder must be writable for count reports and logs. Repository hooks control their own output. Do not use warn mode as an access-control boundary.
-
 The tests exercise mode decisions, malformed count reports, suppressed native errors and real local hook execution. The demo also exercises the installed Gitleaks binary; CI mocks that binary.
+
+## Current limitations
+
+- It scans staged changes at commit time. Anyone can skip a local hook or change the wrapper, and a scanner can miss a value.
+- Warn mode lets the commit through even when it finds something or cannot finish. Use enforce mode when a finding has to stop the commit.
+- The wrapper's own folder has to be writable for temporary reports and the default findings log.
+- It runs an existing pre-commit hook only from the repo's default hooks folder, and that hook's own output still shows in the console.
+
+## What's next
+
+- Add a `SECRETS_GUARD_STATE_DIR` setting so reports and the log can live outside the wrapper's folder.
 
 ## Interface references
 
